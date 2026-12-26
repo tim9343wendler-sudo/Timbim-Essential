@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"package": "de.timbim.essentials.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"AbstractContainerScreenMixin",
+		"HudMixin",
+		"ItemInHandRendererMixin",
+		"ItemStackRenderStateMixin",
+		"LocalPlayerMixin"
+	],
+	"injectors": { "defaultRequire": 1 }
+}
