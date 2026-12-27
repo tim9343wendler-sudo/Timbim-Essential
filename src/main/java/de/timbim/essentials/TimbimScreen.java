@@ -18,6 +18,7 @@ import net.minecraft.world.item.Items;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /** Das Menü: Titel oben, links die Kategorien, rechts die Einstellungen. */
@@ -26,10 +27,11 @@ public class TimbimScreen extends Screen {
 	private static final int MUTED = 0xFFB4BCCB;
 	private static final int SIDE = 82;
 	private static final String[] TABS = {"Mods", "Drop-Schutz", "Größe", "Skins", "Themen"};
-	private static final String[] FIRE_MODES = {"Normal", "Klein", "Aus"};
+	private static final String[] EFFECTS = {"Keiner", "Ring", "Funken", "Sterne", "Herzen", "Schnee"};
+	private static final String[] EFFECT_SPRITES = {"", "ripple", "spark", "star", "heart", "snow"};
 
 	private static int tab = 0;
-	private static boolean installedMods = false;
+	private static boolean groundSizes = false;
 
 	/** Ein anklickbarer Bereich; wird bei jedem Bild neu aufgebaut. */
 	private record Zone(int x, int y, int w, int h, Consumer<Double> action, boolean slider) {
@@ -51,7 +53,6 @@ public class TimbimScreen extends Screen {
 	private EditBox search;
 	private String query = "";
 	private int scroll = 0;
-	private String message = "";
 
 	// Maße des Fensters
 	private int left, top, w, h, cx, cy, cw, ch;
@@ -78,7 +79,7 @@ public class TimbimScreen extends Screen {
 			query = value;
 			scroll = 0;
 		});
-		search.visible = tab == 1;
+		search.visible = searching();
 		addRenderableWidget(search);
 	}
 
@@ -103,15 +104,17 @@ public class TimbimScreen extends Screen {
 		mouseY = my;
 		zones.clear();
 		Theme theme = Theme.current();
-		search.visible = tab == 1;
+		search.visible = searching();
+		search.setY(tab == 1 ? cy + 22 : cy + 78);
 
 		int icon = Math.floorMod(Config.data.theme, Theme.ALL.length);
 		String title = "Timbim Essentials";
 		int titleWidth = font.width(title);
 		g.centeredText(font, title, left + w / 2, top + 11, theme.accent());
-		sprite(g, "theme" + icon, left + w / 2 - titleWidth / 2 - 18, top + 7, 14, 14, theme.accent());
+		sprite(g, "logo", left + w / 2 - titleWidth / 2 - 23, top + 4, 20, 20, TEXT);
 		sprite(g, "theme" + icon, left + w / 2 + titleWidth / 2 + 4, top + 7, 14, 14, theme.accent());
 
+		drawMotif(g, icon, theme);
 		drawSidebar(g);
 		switch (tab) {
 			case 0 -> drawMods(g);
@@ -122,6 +125,22 @@ public class TimbimScreen extends Screen {
 		}
 		super.extractRenderState(g, mx, my, a);
 		drawRipples(g);
+	}
+
+	private boolean searching() {
+		return tab == 1 || tab == 2 && groundSizes;
+	}
+
+	/** Zartes Muster aus den Zeichen des Themas hinter den Einstellungen. */
+	private void drawMotif(GuiGraphicsExtractor g, int icon, Theme theme) {
+		int color = 0x16000000 | (theme.accent() & 0xFFFFFF);
+		for (int row = 0; (row + 1) * 40 <= ch; row++) {
+			for (int column = 0; column * 56 + 46 <= cw; column++) {
+				int x = cx + column * 56 + (row % 2) * 24;
+				if (x + 22 > cx + cw) continue;
+				sprite(g, "theme" + icon, x + 2, cy + row * 40 + 9, 22, 22, color);
+			}
+		}
 	}
 
 	private void drawSidebar(GuiGraphicsExtractor g) {
@@ -140,7 +159,7 @@ public class TimbimScreen extends Screen {
 			zone(x, y, SIDE - 8, 23, () -> {
 				tab = index;
 				scroll = 0;
-				message = "";
+				search.setValue("");
 				setFocused(null);
 			});
 		}
@@ -149,73 +168,22 @@ public class TimbimScreen extends Screen {
 	// ---------------------------------------------------------------- Mods
 
 	private void drawMods(GuiGraphicsExtractor g) {
-		int half = cw / 2 - 2;
-		chip(g, cx, cy, half, "Timbim-Mods", !installedMods, () -> {
-			installedMods = false;
-			scroll = 0;
-		});
-		chip(g, cx + half + 4, cy, half, "Installierte Mods", installedMods, () -> {
-			installedMods = true;
-			scroll = 0;
-			message = "";
-		});
-		if (installedMods) {
-			drawInstalled(g);
-			return;
-		}
-		int y = cy + 22;
-		y = row(g, y, "Fullbright", "Alles ist hell", Config.data.fullbright,
+		int y = cy;
+		y = row(g, y, "Fullbright", Config.data.fullbright,
 				() -> Config.data.fullbright = !Config.data.fullbright);
-		y = row(g, y, "Partikel", "Alle Partikel im Spiel", Config.data.particles,
+		y = row(g, y, "Partikel", Config.data.particles,
 				() -> Config.data.particles = !Config.data.particles);
-		y = row(g, y, "Explosionen", "Auch Kristall und Anker", Config.data.explosions,
+		y = row(g, y, "Explosionen", Config.data.explosions,
 				() -> Config.data.explosions = !Config.data.explosions);
-		y = row(g, y, "Kleines Bodenfeuer", "Ohne schwarzen Rauch", Skins.isActive(Skins.LOW_FIRE),
-				() -> Skins.setLowFire(!Skins.isActive(Skins.LOW_FIRE)));
-		sprite(g, "card", cx, y, cw, 30, 0x60000000);
-		g.text(font, "Feuer am Bild", cx + 6, y + 11, TEXT, false);
-		int bw = 34;
-		for (int i = 0; i < 3; i++) {
-			int mode = i;
-			chip(g, cx + cw - (3 - i) * (bw + 2) - 3, y + 7, bw, FIRE_MODES[i], Config.data.screenFire == i,
-					() -> Config.data.screenFire = mode);
-		}
+		row(g, y, "Kleines Bodenfeuer", Skins.isLowFire(), () -> Skins.setLowFire(!Skins.isLowFire()));
 	}
 
-	private int row(GuiGraphicsExtractor g, int y, String name, String info, boolean on, Runnable action) {
-		sprite(g, "card", cx, y, cw, 30, over(cx, y, cw, 30) ? 0x90000000 : 0x60000000);
-		g.text(font, name, cx + 6, y + 6, TEXT, false);
-		g.text(font, info, cx + 6, y + 17, MUTED, false);
-		toggle(g, cx + cw - 38, y + 8, on);
-		zone(cx, y, cw, 30, action);
-		return y + 33;
-	}
-
-	private void drawInstalled(GuiGraphicsExtractor g) {
-		List<ModManager.Entry> mods = ModManager.entries();
-		int rows = Math.max(1, (ch - 46) / 22);
-		scroll = Math.max(0, Math.min(scroll, mods.size() - rows));
-		int y = cy + 22;
-		for (int i = scroll; i < Math.min(mods.size(), scroll + rows); i++) {
-			ModManager.Entry mod = mods.get(i);
-			sprite(g, "card", cx, y, cw, 20, over(cx, y, cw, 20) ? 0x90000000 : 0x60000000);
-			g.text(font, cut(mod.name, cw - 52), cx + 6, y + 6,
-					mod.changed() ? Theme.current().accent() : mod.wanted ? TEXT : MUTED, false);
-			if (mod.locked()) {
-				g.text(font, "fest", cx + cw - 28, y + 6, MUTED, false);
-			} else {
-				toggle(g, cx + cw - 36, y + 3, mod.wanted);
-			}
-			zone(cx, y, cw, 20, () -> {
-				String problem = ModManager.toggle(mod);
-				message = problem == null ? "" : problem;
-			});
-			y += 22;
-		}
-		String info = !message.isEmpty() ? message
-				: ModManager.hasChanges() ? "Gilt nach Minecraft-Neustart!"
-				: mods.size() + " Mods - Mausrad zum Scrollen";
-		g.text(font, cut(info, cw), cx, cy + ch - 10, Theme.current().accent(), false);
+	private int row(GuiGraphicsExtractor g, int y, String name, boolean on, Runnable action) {
+		sprite(g, "card", cx, y, cw, 26, over(cx, y, cw, 26) ? 0x90000000 : 0x60000000);
+		g.text(font, name, cx + 8, y + 9, TEXT, false);
+		toggle(g, cx + cw - 40, y + 6, on);
+		zone(cx, y, cw, 26, action);
+		return y + 30;
 	}
 
 	// ---------------------------------------------------------------- Drop-Schutz
@@ -235,6 +203,16 @@ public class TimbimScreen extends Screen {
 		toggle(g, cx + cw - 36, cy + 2, Config.data.dropProtection);
 		zone(cx + cw - 36, cy + 2, 32, 14, () -> Config.data.dropProtection = !Config.data.dropProtection);
 
+		itemGrid(g, cy + 42, Math.max(1, (ch - 76) / 22), Config.data.protectedItems, cy + ch - 30, "geschützt",
+				"Anklicken = schützen / freigeben");
+		button(g, cx, cy + ch - 18, cw, "Alle freigeben (" + Config.data.protectedItems.size() + ")",
+				() -> Config.data.protectedItems.clear());
+	}
+
+	/** Raster aller Items mit Suche; ein Klick wählt ein Item aus oder ab. */
+	private void itemGrid(GuiGraphicsExtractor g, int gridTop, int rows, Set<String> selected, int infoY,
+			String marked, String hint) {
+		loadItems();
 		String needle = query.toLowerCase(Locale.ROOT).trim();
 		List<SearchItem> found = new ArrayList<>();
 		for (SearchItem item : allItems) {
@@ -242,15 +220,12 @@ public class TimbimScreen extends Screen {
 				found.add(item);
 			}
 		}
-		// ohne Suchbegriff stehen die geschützten Items vorne
+		// ohne Suchbegriff stehen die ausgewählten Items vorne
 		if (needle.isEmpty()) {
-			found.sort((a, b) -> Boolean.compare(!Config.data.protectedItems.contains(a.id()),
-					!Config.data.protectedItems.contains(b.id())));
+			found.sort((a, b) -> Boolean.compare(!selected.contains(a.id()), !selected.contains(b.id())));
 		}
 
 		int columns = Math.max(1, cw / 22);
-		int gridTop = cy + 42;
-		int rows = Math.max(1, (ch - 76) / 22);
 		scroll = Math.max(0, Math.min(scroll, (found.size() + columns - 1) / columns - rows));
 		SearchItem hovered = null;
 		for (int i = 0; i < rows * columns; i++) {
@@ -259,27 +234,37 @@ public class TimbimScreen extends Screen {
 			SearchItem item = found.get(index);
 			int x = cx + (i % columns) * 22;
 			int y = gridTop + (i / columns) * 22;
-			boolean locked = Config.data.protectedItems.contains(item.id());
+			boolean chosen = selected.contains(item.id());
 			boolean hover = over(x, y, 21, 21);
-			sprite(g, "card", x, y, 21, 21, locked ? Theme.current().accent() : hover ? 0x90FFFFFF : 0x50000000);
+			sprite(g, "card", x, y, 21, 21, chosen ? Theme.current().accent() : hover ? 0x90FFFFFF : 0x50000000);
 			g.item(item.stack(), x + 2, y + 2);
 			if (hover) hovered = item;
 			zone(x, y, 21, 21, () -> {
-				if (!Config.data.protectedItems.remove(item.id())) Config.data.protectedItems.add(item.id());
+				if (!selected.remove(item.id())) selected.add(item.id());
 			});
 		}
 		String info = hovered != null
-				? hovered.name() + (Config.data.protectedItems.contains(hovered.id()) ? " (geschützt)" : "")
-				: found.isEmpty() ? "Nichts gefunden" : "Anklicken = schützen / freigeben";
-		g.text(font, cut(info, cw), cx, cy + ch - 30, MUTED, false);
-		button(g, cx, cy + ch - 18, cw, "Alle freigeben (" + Config.data.protectedItems.size() + ")",
-				() -> Config.data.protectedItems.clear());
+				? hovered.name() + (selected.contains(hovered.id()) ? " (" + marked + ")" : "")
+				: found.isEmpty() ? "Nichts gefunden" : hint;
+		g.text(font, cut(info, cw), cx, infoY, MUTED, false);
 	}
 
 	// ---------------------------------------------------------------- Größe
 
 	private void drawSizes(GuiGraphicsExtractor g) {
-		int y = cy;
+		int half = cw / 2 - 2;
+		chip(g, cx, cy, half, "Hand & Hotbar", !groundSizes, () -> switchSizes(false));
+		chip(g, cx + half + 4, cy, half, "Auf dem Boden", groundSizes, () -> switchSizes(true));
+		int y = cy + 20;
+		if (groundSizes) {
+			slider(g, y, "Alle gedroppten Items", Config.data.droppedScale, 0.5f, 3.0f,
+					v -> Config.data.droppedScale = v);
+			slider(g, y + 28, "Meine Wunsch-Items", Config.data.wantedScale, 0.5f, 5.0f,
+					v -> Config.data.wantedScale = v);
+			itemGrid(g, cy + 98, Math.max(1, (ch - 112) / 22), Config.data.wantedItems, cy + ch - 9, "Wunsch-Item",
+					"Wunsch-Items anklicken");
+			return;
+		}
 		slider(g, y, "Items in der Hand", Config.data.handScale, 0.1f, 2.0f, v -> Config.data.handScale = v);
 		slider(g, y + 29, "Items in der Hotbar", Config.data.hotbarScale, 0.4f, 1.5f, v -> Config.data.hotbarScale = v);
 		slider(g, y + 62, "Totem in der Hand", Config.data.totemHandScale, 0.1f, 2.0f,
@@ -306,43 +291,49 @@ public class TimbimScreen extends Screen {
 		});
 	}
 
+	private void switchSizes(boolean ground) {
+		groundSizes = ground;
+		scroll = 0;
+		search.setValue("");
+		setFocused(null);
+	}
+
 	// ---------------------------------------------------------------- Skins
 
 	private void drawSkins(GuiGraphicsExtractor g) {
-		int step = Math.min(34, ch / Skins.CATEGORIES.length);
-		int chipWidth = (cw - 26) / 4;
+		Item[] icons = {Items.ENDER_PEARL, Items.COBWEB, Items.OBSIDIAN, Items.END_CRYSTAL, Items.GOLDEN_APPLE,
+				Items.TOTEM_OF_UNDYING};
+		int step = Math.min(36, ch / Skins.CATEGORIES.length);
+		int swatch = (cw - 8) / Skins.COLOR_NAMES.length;
 		for (int c = 0; c < Skins.CATEGORIES.length; c++) {
 			String category = Skins.CATEGORIES[c];
 			int y = cy + c * step;
-			int active = -1;
-			for (int s = 0; s < Skins.STYLES.length; s++) {
-				if (Skins.isActive(category + "_" + Skins.STYLES[s])) active = s;
+			int active = Skins.color(category);
+			sprite(g, "card", cx, y, cw, step - 2, 0x60000000);
+			g.item(new ItemStack(icons[c]), cx + 4, y);
+			g.text(font, Skins.NAMES[c], cx + 24, y + 5, TEXT, false);
+			String shown = Skins.COLOR_NAMES[active];
+			for (int i = 0; i < Skins.COLOR_NAMES.length; i++) {
+				int color = i;
+				int x = cx + 4 + i * swatch;
+				int sy = y + step - 13;
+				if (over(x, sy, swatch, 10)) shown = Skins.COLOR_NAMES[i];
+				if (active == i) g.fill(x - 1, sy - 1, x + swatch - 1, sy + 10, TEXT);
+				g.fill(x, sy, x + swatch - 2, sy + 9, Skins.COLORS[i]);
+				// "Original" bekommt zwei Farben, damit man es erkennt
+				if (i == 0) g.fill(x + (swatch - 2) / 2, sy, x + swatch - 2, sy + 9, 0xFF3A3F4C);
+				zone(x, sy - 1, swatch, 11, () -> Skins.select(category, color));
 			}
-			sprite(g, "card", cx, y, cw, step - 3, 0x60000000);
-			if (active >= 0) {
-				sprite(g, "preview_" + category + "_" + Skins.STYLES[active], cx + 4, y + (step - 3) / 2 - 8, 16, 16, TEXT);
-			} else {
-				Item[] icons = {Items.ENDER_PEARL, Items.COBWEB, Items.OBSIDIAN, Items.END_CRYSTAL, Items.GOLDEN_APPLE,
-						Items.TOTEM_OF_UNDYING};
-				g.item(new ItemStack(icons[c]), cx + 4, y + (step - 3) / 2 - 8);
-			}
-			g.text(font, Skins.NAMES[c], cx + 26, y + 3, TEXT, false);
-			for (int s = -1; s < Skins.STYLES.length; s++) {
-				int style = s;
-				int x = cx + 24 + (s + 1) * chipWidth;
-				int by = y + step - 17;
-				chip(g, x, by, chipWidth - 2, s < 0 ? "Original" : Skins.STYLE_NAMES[s], active == s,
-						() -> Skins.select(category, style));
-				if (s >= 0) g.fill(x + 3, by + 11, x + chipWidth - 5, by + 12, Skins.STYLE_COLORS[s]);
-			}
+			g.text(font, shown, cx + cw - font.width(shown) - 6, y + 5, MUTED, false);
 		}
+		if (!Skins.problem.isEmpty()) g.text(font, cut(Skins.problem, cw), cx, cy + ch - 9, 0xFFFF6B6E, false);
 	}
 
 	// ---------------------------------------------------------------- Themen
 
 	private void drawThemes(GuiGraphicsExtractor g) {
 		int tileWidth = cw / 2 - 3;
-		int tileHeight = Math.min(48, ch / 4 - 3);
+		int tileHeight = Math.min(40, (ch - 46) / 4 - 3);
 		for (int i = 0; i < Theme.ALL.length; i++) {
 			int index = i;
 			Theme theme = Theme.ALL[i];
@@ -353,9 +344,15 @@ public class TimbimScreen extends Screen {
 			sprite(g, "frame", x - 1, y - 1, tileWidth + 2, tileHeight + 2,
 					active || over(x, y, tileWidth, tileHeight) ? TEXT : theme.border());
 			sprite(g, "theme" + i, x + 8, y + tileHeight / 2 - 8, 16, 16, theme.accent());
-			g.text(font, theme.name(), x + 30, y + tileHeight / 2 - (active ? 9 : 4), theme.accent(), true);
-			if (active) g.text(font, "Aktiv", x + 30, y + tileHeight / 2 + 2, TEXT, false);
+			g.text(font, theme.name(), x + 30, y + tileHeight / 2 - 4, theme.accent(), true);
 			zone(x, y, tileWidth, tileHeight, () -> Config.data.theme = index);
+		}
+		g.text(font, "Klickeffekt", cx, cy + ch - 43, TEXT, false);
+		int chipWidth = (cw - 8) / 3;
+		for (int i = 0; i < EFFECTS.length; i++) {
+			int effect = i;
+			chip(g, cx + (i % 3) * (chipWidth + 4), cy + ch - 31 + (i / 3) * 16, chipWidth, EFFECTS[i],
+					Config.data.clickEffect == i, () -> Config.data.clickEffect = effect);
 		}
 	}
 
@@ -412,16 +409,30 @@ public class TimbimScreen extends Screen {
 		}, true));
 	}
 
-	/** Klickeffekt: ein Ring, der sich ausbreitet und verblasst. */
+	/** Klickeffekt: Ring oder kleine Teilchen, die auseinanderfliegen und verblassen. */
 	private void drawRipples(GuiGraphicsExtractor g) {
 		long now = System.currentTimeMillis();
-		ripples.removeIf(r -> now - r.start() > 350);
+		ripples.removeIf(r -> now - r.start() > 450);
+		int effect = Math.floorMod(Config.data.clickEffect, EFFECTS.length);
+		if (effect == 0) return;
 		for (Ripple r : ripples) {
-			float t = (now - r.start()) / 350.0f;
-			int size = 8 + Math.round(t * 30);
+			float t = (now - r.start()) / 450.0f;
 			int alpha = Math.round((1 - t) * 255);
-			sprite(g, "ripple", (int) r.x() - size / 2, (int) r.y() - size / 2, size, size,
-					(alpha << 24) | (Theme.current().accent() & 0xFFFFFF));
+			int color = (alpha << 24) | (Theme.current().accent() & 0xFFFFFF);
+			if (effect == 1) {
+				int size = 8 + Math.round(t * 30);
+				sprite(g, "ripple", (int) r.x() - size / 2, (int) r.y() - size / 2, size, size, color);
+				continue;
+			}
+			for (int i = 0; i < 8; i++) {
+				double angle = i * Math.PI / 4;
+				double radius = 5 + t * 20;
+				// Herzen steigen nach oben, Schnee sinkt nach unten
+				double drift = effect == 4 ? -14 * t : effect == 5 ? 14 * t : 0;
+				int x = (int) (r.x() + Math.cos(angle) * radius);
+				int y = (int) (r.y() + Math.sin(angle) * radius + drift);
+				sprite(g, EFFECT_SPRITES[effect], x - 4, y - 4, 9, 9, color);
+			}
 		}
 	}
 

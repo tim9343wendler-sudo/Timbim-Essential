@@ -30,8 +30,15 @@ public final class Config {
 		public int theme = 0;
 		public boolean particles = true;
 		public boolean explosions = true;
-		/** Feuer auf dem Bildschirm: 0 normal, 1 klein, 2 aus. */
-		public int screenFire = 0;
+		/** Klickeffekt: 0 keiner, 1 Ring, 2 Funken, 3 Sterne, 4 Herzen, 5 Schnee. */
+		public int clickEffect = 1;
+		/** Größe aller Items, die auf dem Boden liegen. */
+		public float droppedScale = 1.0f;
+		/** Größe der ausgesuchten Wunsch-Items auf dem Boden. */
+		public float wantedScale = 2.0f;
+		public Set<String> wantedItems = new HashSet<>();
+		/** Farbe je Skin-Kategorie; fehlt der Eintrag, gilt das Original. */
+		public Map<String, Integer> skinColors = new HashMap<>();
 	}
 
 	public static Data data = new Data();
@@ -52,6 +59,8 @@ public final class Config {
 		}
 		if (data.protectedItems == null) data.protectedItems = new HashSet<>();
 		if (data.itemScales == null) data.itemScales = new HashMap<>();
+		if (data.wantedItems == null) data.wantedItems = new HashSet<>();
+		if (data.skinColors == null) data.skinColors = new HashMap<>();
 	}
 
 	public static void save() {
@@ -76,6 +85,11 @@ public final class Config {
 
 	public static float hotbarScale(ItemStack stack) {
 		return scale(stack, stack.getItem() == Items.TOTEM_OF_UNDYING ? data.totemHotbarScale : data.hotbarScale);
+	}
+
+	public static float droppedScale(ItemStack stack) {
+		if (stack.isEmpty()) return 1.0f;
+		return data.wantedItems.contains(id(stack)) ? data.wantedScale : data.droppedScale;
 	}
 
 	/** Allgemeine Größe mal die Größe, die für genau dieses Item eingestellt ist. */

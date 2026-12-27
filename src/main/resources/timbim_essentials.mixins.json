@@ -1,15 +1,18 @@
 {
-	"required": true,
-	"package": "de.timbim.essentials.mixin",
-	"compatibilityLevel": "JAVA_25",
-	"client": [
-		"AbstractContainerScreenMixin",
-		"HudMixin",
-		"ItemInHandRendererMixin",
-		"ItemStackRenderStateMixin",
-		"LocalPlayerMixin",
-		"ParticleEngineMixin",
-		"ScreenEffectRendererMixin"
-	],
-	"injectors": { "defaultRequire": 1 }
+  "required": true,
+  "package": "de.timbim.essentials.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "AbstractContainerScreenMixin",
+    "HudMixin",
+    "ItemInHandRendererMixin",
+    "ItemStackRenderStateMixin",
+    "LocalPlayerMixin",
+    "ParticleEngineMixin",
+    "ItemEntityRendererMixin",
+    "ItemEntityRenderStateMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

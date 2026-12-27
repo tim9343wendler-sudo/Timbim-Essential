@@ -1,9 +1,9 @@
-TIMBIM ESSENTIALS 2.0 - UPDATE
+TIMBIM ESSENTIALS 3.0 - UPDATE
 
 1. Diese ZIP entpacken und den neuen Ordner öffnen.
 2. Strg + A (alles markieren).
 3. GitHub -> dein Repository -> Add file -> Upload files -> alles reinziehen.
 4. Unten "Commit changes".
-5. Actions -> warten bis grüner Haken -> anklicken -> unten "TimbimEssentials" laden.
-6. Entpacken. Im mods-Ordner die ALTE 1.0.0 löschen und
-   timbim-essentials-2.0.0.jar hineinlegen.
+5. Actions -> warten bis grüner Haken -> oberste Zeile anklicken -> unten "TimbimEssentials" laden.
+6. Entpacken. Im mods-Ordner die ALTE Timbim-Datei löschen und
+   timbim-essentials-3.0.0.jar hineinlegen.

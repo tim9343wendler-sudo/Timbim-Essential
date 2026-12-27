@@ -30,7 +30,7 @@ public class ParticleEngineMixin {
 		boolean explosion = !Config.data.explosions && (type == ParticleTypes.EXPLOSION
 				|| type == ParticleTypes.EXPLOSION_EMITTER || type == ParticleTypes.POOF
 				|| type == ParticleTypes.SMOKE || type == ParticleTypes.LARGE_SMOKE);
-		boolean fireSmoke = type == ParticleTypes.LARGE_SMOKE && Skins.isActive(Skins.LOW_FIRE);
+		boolean fireSmoke = type == ParticleTypes.LARGE_SMOKE && Skins.isLowFire();
 		if (explosion || fireSmoke) timbim$blocked = cir.getReturnValue();
 	}
 
