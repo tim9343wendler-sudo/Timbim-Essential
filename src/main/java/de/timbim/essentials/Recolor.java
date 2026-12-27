@@ -4,7 +4,8 @@ import java.awt.image.BufferedImage;
 
 /** Färbt eine Textur um: Form und Schattierung bleiben, nur die Farbe ändert sich. */
 public final class Recolor {
-	public static BufferedImage apply(BufferedImage source, int color) {
+	/** Mehrere Farben ergeben einen Verlauf von oben nach unten (bei Animationen je Bild). */
+	public static BufferedImage apply(BufferedImage source, int[] colors) {
 		int width = source.getWidth();
 		int height = source.getHeight();
 		double low = 255;
@@ -18,8 +19,10 @@ public final class Recolor {
 				high = Math.max(high, light);
 			}
 		}
+		int frame = height > width && height % width == 0 ? width : height;
 		BufferedImage result = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
 		for (int y = 0; y < height; y++) {
+			int color = blend(colors, frame > 1 ? (y % frame) / (double) (frame - 1) : 0);
 			for (int x = 0; x < width; x++) {
 				int argb = source.getRGB(x, y);
 				if (argb >>> 24 == 0) continue;
@@ -31,6 +34,20 @@ public final class Recolor {
 				int b = shade(color & 255, t);
 				result.setRGB(x, y, argb & 0xFF000000 | r << 16 | g << 8 | b);
 			}
+		}
+		return result;
+	}
+
+	private static int blend(int[] colors, double position) {
+		if (colors.length == 1) return colors[0];
+		double scaled = position * (colors.length - 1);
+		int index = Math.min(colors.length - 2, (int) scaled);
+		double f = scaled - index;
+		int result = 0;
+		for (int shift = 0; shift <= 16; shift += 8) {
+			double a = colors[index] >> shift & 255;
+			double b = colors[index + 1] >> shift & 255;
+			result |= (int) Math.round(a + (b - a) * f) << shift;
 		}
 		return result;
 	}

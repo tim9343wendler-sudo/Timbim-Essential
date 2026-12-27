@@ -12,6 +12,15 @@ public record Theme(String name, int border, int accent, int background, int sid
 			new Theme("Lila", 0xFF9B5DE5, 0xFFC08BFF, 0xF0181222, 0xF0100C18),
 	};
 
+	/** Zweite Farbe je Thema für die Farbverläufe. */
+	private static final int[] SECOND = {0xFFA66BFF, 0xFF2FD9D0, 0xFFA9A6FF, 0xFFFF8FD0, 0xFFFF5E7A, 0xFFFF5B3D,
+			0xFFFF5FC4, 0xFFFF7AD9};
+
+	public int second() {
+		for (int i = 0; i < ALL.length; i++) if (ALL[i] == this) return SECOND[i];
+		return accent;
+	}
+
 	public static Theme current() {
 		return ALL[Math.floorMod(Config.data.theme, ALL.length)];
 	}

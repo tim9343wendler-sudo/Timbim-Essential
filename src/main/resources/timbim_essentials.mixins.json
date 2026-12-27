@@ -10,7 +10,8 @@
     "LocalPlayerMixin",
     "ParticleEngineMixin",
     "ItemEntityRendererMixin",
-    "ItemEntityRenderStateMixin"
+    "ItemEntityRenderStateMixin",
+    "EntityRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

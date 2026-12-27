@@ -39,6 +39,30 @@ public final class Config {
 		public Set<String> wantedItems = new HashSet<>();
 		/** Farbe je Skin-Kategorie; fehlt der Eintrag, gilt das Original. */
 		public Map<String, Integer> skinColors = new HashMap<>();
+		public boolean fps = false;
+		public boolean enemyPing = false;
+		/** Welche HUD-Anzeigen an sind. */
+		public Set<String> hud = new HashSet<>();
+		public int hudCorner = 0;
+		public float hudScale = 1.0f;
+		public int deathEffect = 0;
+		public boolean animation = true;
+		public int animationMs = 220;
+		public float glass = 0.86f;
+		public boolean blur = true;
+		public boolean smoothScroll = true;
+		public boolean clickSoundOn = true;
+		public int clickSound = 0;
+		public float clickVolume = 0.4f;
+		public boolean scrollSoundOn = true;
+		public int scrollSound = 1;
+		public float scrollVolume = 0.25f;
+		public boolean soundInGame = false;
+		public boolean soundOtherMenus = false;
+		public boolean soundRightClick = true;
+		public Set<String> favorites = new HashSet<>();
+		/** Gespeicherte Skin-Auswahl je Profil. */
+		public Map<String, Map<String, Integer>> profiles = new HashMap<>();
 	}
 
 	public static Data data = new Data();
@@ -61,6 +85,9 @@ public final class Config {
 		if (data.itemScales == null) data.itemScales = new HashMap<>();
 		if (data.wantedItems == null) data.wantedItems = new HashSet<>();
 		if (data.skinColors == null) data.skinColors = new HashMap<>();
+		if (data.hud == null) data.hud = new HashSet<>();
+		if (data.favorites == null) data.favorites = new HashSet<>();
+		if (data.profiles == null) data.profiles = new HashMap<>();
 	}
 
 	public static void save() {

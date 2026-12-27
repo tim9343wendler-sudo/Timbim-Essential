@@ -4,8 +4,10 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import org.lwjgl.glfw.GLFW;
@@ -17,6 +19,8 @@ public class TimbimEssentials implements ClientModInitializer {
 	public void onInitializeClient() {
 		Config.load();
 		Skins.register();
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("timbim_essentials", "hud"),
+				(graphics, delta) -> Hud.render(graphics));
 		menuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.timbim_essentials.menu",
 				InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, KeyMapping.Category.MISC));
 
@@ -26,6 +30,7 @@ public class TimbimEssentials implements ClientModInitializer {
 				client.gui.setScreen(new TimbimScreen());
 			}
 			updateFullbright(client);
+			Hud.tick(client);
 		});
 	}
 
