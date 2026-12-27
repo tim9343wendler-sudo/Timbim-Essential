@@ -1,14 +1,9 @@
-TIMBIM ESSENTIALS (Minecraft Java 26.2, Fabric)
+TIMBIM ESSENTIALS 2.0 - UPDATE
 
-SO BAUST DU DIE .JAR (Windows, Internet nötig)
-1. Diese ZIP komplett entpacken.
-2. Doppelklick auf MOD-BAUEN.bat (Java wird automatisch geholt).
-3. Die Datei timbim-essentials-1.0.0.jar erscheint im selben Ordner.
-
-IN DIE MODRINTH APP
-1. Instanz mit Minecraft 26.2 und Loader "Fabric" anlegen oder öffnen.
-2. Über "Add content" die Mod "Fabric API" installieren.
-3. timbim-essentials-1.0.0.jar auf die Inhaltsliste der Instanz ziehen.
-4. Spielen. Menü: RECHTE SHIFT-Taste.
-
-Hinweis: Manche Server verbieten Fullbright. Vorher die Regeln lesen.
+1. Diese ZIP entpacken und den neuen Ordner öffnen.
+2. Strg + A (alles markieren).
+3. GitHub -> dein Repository -> Add file -> Upload files -> alles reinziehen.
+4. Unten "Commit changes".
+5. Actions -> warten bis grüner Haken -> anklicken -> unten "TimbimEssentials" laden.
+6. Entpacken. Im mods-Ordner die ALTE 1.0.0 löschen und
+   timbim-essentials-2.0.0.jar hineinlegen.

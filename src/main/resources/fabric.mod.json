@@ -3,7 +3,7 @@
 	"id": "timbim_essentials",
 	"version": "${version}",
 	"name": "Timbim Essentials",
-	"description": "Fullbright, Drop-Schutz, Item- und Totem-Größe und Themen. Menü mit rechter Shift-Taste.",
+	"description": "Mods-Menü, Drop-Schutz, Größen, eigene Skins und Themen. Menü mit rechter Shift-Taste.",
 	"authors": ["Timbim"],
 	"license": "All-Rights-Reserved",
 	"icon": "assets/timbim_essentials/icon.png",

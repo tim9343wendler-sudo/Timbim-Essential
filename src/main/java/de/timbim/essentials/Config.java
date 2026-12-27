@@ -28,6 +28,10 @@ public final class Config {
 		public float totemHotbarScale = 1.0f;
 		public Map<String, Float> itemScales = new HashMap<>();
 		public int theme = 0;
+		public boolean particles = true;
+		public boolean explosions = true;
+		/** Feuer auf dem Bildschirm: 0 normal, 1 klein, 2 aus. */
+		public int screenFire = 0;
 	}
 
 	public static Data data = new Data();

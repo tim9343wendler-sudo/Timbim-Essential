@@ -7,7 +7,9 @@
 		"HudMixin",
 		"ItemInHandRendererMixin",
 		"ItemStackRenderStateMixin",
-		"LocalPlayerMixin"
+		"LocalPlayerMixin",
+		"ParticleEngineMixin",
+		"ScreenEffectRendererMixin"
 	],
 	"injectors": { "defaultRequire": 1 }
 }
