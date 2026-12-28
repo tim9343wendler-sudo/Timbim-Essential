@@ -100,8 +100,8 @@ public final class Hud {
 
 	public static void render(GuiGraphicsExtractor g) {
 		Minecraft client = Minecraft.getInstance();
-		if (client.player == null || client.level == null || client.gui.screen() instanceof TimbimScreen
-				|| client.gui.screen() instanceof HudEditorScreen) return;
+		// bei offener Kiste oder offenem Menü wird nichts gezeichnet, das spart Leistung
+		if (client.player == null || client.level == null || client.gui.screen() != null) return;
 		// Klicks werden bei jedem Bild gezählt, 20-mal pro Sekunde wäre zu ungenau
 		boolean left = client.mouseHandler.isLeftPressed();
 		if (left && !leftSeen) clicks.add(System.currentTimeMillis());

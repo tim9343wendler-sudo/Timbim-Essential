@@ -7,8 +7,8 @@ import net.minecraft.sounds.SoundEvent;
 
 /** Eigene Klick- und Scrollgeräusche. */
 public final class Sounds {
-	private static final String[] FILES = {"crisp", "tick", "pop", "soft", "glass", "bowl"};
-	public static final String[] NAMES = {"Crisp", "Tick", "Pop", "Sanft", "Glas", "Klangschale"};
+	private static final String[] FILES = {"crisp", "tick", "pop", "soft", "glass"};
+	public static final String[] NAMES = {"Crisp", "Tick", "Pop", "Sanft", "Glas"};
 
 	public static void play(int sound, float volume) {
 		if (volume <= 0) return;

@@ -1,4 +1,4 @@
-TIMBIM ESSENTIALS 6.0 - UPDATE
+TIMBIM ESSENTIALS 7.0 - UPDATE
 
 1. Diese ZIP entpacken und den neuen Ordner öffnen.
 2. Strg + A (alles markieren).
@@ -6,6 +6,6 @@ TIMBIM ESSENTIALS 6.0 - UPDATE
 4. Warten bis alles geladen ist, dann "Commit changes".
 5. Actions -> warten bis grüner Haken -> oberste Zeile anklicken -> unten "TimbimEssentials" laden.
 6. Entpacken. Im mods-Ordner die ALTE Timbim-Datei löschen und
-   timbim-essentials-6.0.0.jar hineinlegen.
+   timbim-essentials-7.0.0.jar hineinlegen.
 
 Eigene Skins: PNG bei Skins einfach ins Spielfenster ziehen.

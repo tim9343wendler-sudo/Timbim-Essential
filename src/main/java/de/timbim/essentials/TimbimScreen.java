@@ -249,7 +249,7 @@ public class TimbimScreen extends Screen {
 			ui.text(TABS[i], 45 + h * 3, y + 12, 9, true, active ? DARK : mix(MUTED, TEXT, h));
 			zone(14, y, 106, 31, () -> openTab(index));
 		}
-		ui.centered("Version 6.0", 67, H - 20, 7, false, 0x70FFFFFF);
+		ui.centered("Version 7.0", 67, H - 20, 7, false, 0x70FFFFFF);
 	}
 
 	private void openTab(int index) {

@@ -49,10 +49,10 @@ public final class Config {
 		public boolean animation = true;
 		public int animationMs = 220;
 		public float glass = 0.86f;
-		public boolean blur = true;
+		public boolean blur = false;
 		public boolean smoothScroll = true;
 		public boolean clickSoundOn = true;
-		public int clickSound = 5;
+		public int clickSound = 0;
 		/** Stand der Einstellungen, für einmalige Umstellungen nach Updates. */
 		public int version = 0;
 		/** Eigene Plätze der Anzeigen: Anteil 0..1 von Breite und Höhe. */
@@ -93,10 +93,12 @@ public final class Config {
 		if (data.favorites == null) data.favorites = new HashSet<>();
 		if (data.profiles == null) data.profiles = new HashMap<>();
 		if (data.hudPos == null) data.hudPos = new HashMap<>();
-		if (data.version < 6) {
-			// einmalig den neuen ruhigen Klang einstellen
-			data.clickSound = 5;
-			data.version = 6;
+		if (data.version < 7) {
+			// Klangschale ist raus, Weichzeichnen aus für mehr Leistung
+			if (data.clickSound == 5) data.clickSound = 0;
+			if (data.scrollSound == 5) data.scrollSound = 1;
+			data.blur = false;
+			data.version = 7;
 		}
 	}
 
@@ -126,11 +128,13 @@ public final class Config {
 
 	public static float droppedScale(ItemStack stack) {
 		if (stack.isEmpty()) return 1.0f;
+		if (data.wantedItems.isEmpty()) return data.droppedScale;
 		return data.wantedItems.contains(id(stack)) ? data.wantedScale : data.droppedScale;
 	}
 
 	/** Allgemeine Größe mal die Größe, die für genau dieses Item eingestellt ist. */
 	private static float scale(ItemStack stack, float base) {
+		if (data.itemScales.isEmpty()) return base;
 		return base * data.itemScales.getOrDefault(id(stack), 1.0f);
 	}
 }
