@@ -6,13 +6,18 @@ import java.awt.image.BufferedImage;
 public final class Recolor {
 	/** Mehrere Farben ergeben einen Verlauf von oben nach unten (bei Animationen je Bild). */
 	public static BufferedImage apply(BufferedImage source, int[] colors) {
+		return apply(source, colors, source);
+	}
+
+	/** reference bestimmt Hell und Dunkel, damit zusammengehörige Texturen gleich aussehen. */
+	public static BufferedImage apply(BufferedImage source, int[] colors, BufferedImage reference) {
 		int width = source.getWidth();
 		int height = source.getHeight();
 		double low = 255;
 		double high = 0;
-		for (int y = 0; y < height; y++) {
-			for (int x = 0; x < width; x++) {
-				int argb = source.getRGB(x, y);
+		for (int y = 0; y < reference.getHeight(); y++) {
+			for (int x = 0; x < reference.getWidth(); x++) {
+				int argb = reference.getRGB(x, y);
 				if (argb >>> 24 == 0) continue;
 				double light = light(argb);
 				low = Math.min(low, light);
@@ -27,7 +32,7 @@ public final class Recolor {
 				int argb = source.getRGB(x, y);
 				if (argb >>> 24 == 0) continue;
 				double light = light(argb);
-				double stretched = high > low ? (light - low) / (high - low) : 0.5;
+				double stretched = high > low ? Math.max(0, Math.min(1, (light - low) / (high - low))) : 0.5;
 				double t = 0.65 * stretched + 0.35 * light / 255;
 				int r = shade(color >> 16 & 255, t);
 				int g = shade(color >> 8 & 255, t);

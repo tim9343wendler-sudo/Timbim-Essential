@@ -38,8 +38,8 @@ public final class Skins {
 			{"item/totem_of_undying"},
 			{"item/golden_apple"},
 			{"item/experience_bottle"},
-			{"block/respawn_anchor_side4", "block/respawn_anchor_side0", "block/respawn_anchor_side1",
-					"block/respawn_anchor_side2", "block/respawn_anchor_side3", "block/respawn_anchor_top",
+			{"block/respawn_anchor_side0", "block/respawn_anchor_side1", "block/respawn_anchor_side2",
+					"block/respawn_anchor_side3", "block/respawn_anchor_side4", "block/respawn_anchor_top",
 					"block/respawn_anchor_top_off", "block/respawn_anchor_bottom"},
 			{"block/obsidian"},
 			{"block/glowstone"},
@@ -69,6 +69,14 @@ public final class Skins {
 		ModContainer mod = FabricLoader.getInstance().getModContainer("timbim_essentials").orElseThrow();
 		ResourceLoader.registerBuiltinPack(Identifier.fromNamespaceAndPath("timbim_essentials", "lowfire"), mod,
 				Component.literal("Timbim kleines Bodenfeuer"), PackActivationType.NORMAL);
+		// Paket beim Start neu schreiben, damit alte Farben die Korrektur bekommen
+		if (chosenCount() > 0) {
+			try {
+				writePack();
+			} catch (IOException | RuntimeException e) {
+				System.err.println("[Timbim Essentials] Farbpaket: " + e);
+			}
+		}
 	}
 
 	public static int style(String category) {
@@ -118,6 +126,14 @@ public final class Skins {
 
 	private static String path(String texture) {
 		return "assets/minecraft/textures/" + texture + ".png";
+	}
+
+	/** Alle Anker richten sich nach dem leeren Anker, sonst wird er beim Laden dunkel. */
+	private static String reference(int c, int i) {
+		if (!CATEGORIES[c].equals("anchor")) return path(TEXTURES[c][i]);
+		if (i < 5) return path("block/respawn_anchor_side0");
+		return path(TEXTURES[c][i].equals("block/respawn_anchor_bottom") ? TEXTURES[c][i]
+				: "block/respawn_anchor_top_off");
 	}
 
 	/** Kleines Vorschaubild für die Karten, wird nur einmal erzeugt. */
@@ -214,10 +230,11 @@ public final class Skins {
 				if (style == CUSTOM) {
 					// ein 2:1-Bild gehört zum Kristall in der Welt, sonst ist es das Item
 					boolean wide = custom.getWidth() == custom.getHeight() * 2;
-					if (CATEGORIES[c].equals("crystal") ? (i == 1) != wide : i > 0) continue;
+					if (CATEGORIES[c].equals("crystal") ? (i == 1) != wide
+							: CATEGORIES[c].equals("anchor") ? i > 4 : i > 0) continue;
 					image = custom;
 				} else {
-					image = Recolor.apply(original(path), COLORS[style]);
+					image = Recolor.apply(original(path), COLORS[style], original(reference(c, i)));
 				}
 				Files.createDirectories(target.getParent());
 				ImageIO.write(image, "png", target.toFile());

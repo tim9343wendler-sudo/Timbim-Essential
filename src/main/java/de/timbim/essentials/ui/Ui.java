@@ -48,6 +48,7 @@ public final class Ui {
 	}
 
 	public void rect(float x, float y, float w, float h, int color) {
+		g.nextStratum();
 		g.fill(px(x), py(y), px(x + w), py(y + h), color);
 	}
 
@@ -55,6 +56,8 @@ public final class Ui {
 	public void round(float x, float y, float w, float h, float radius, int color) {
 		int x0 = px(x), y0 = py(y), x1 = px(x + w), y1 = py(y + h);
 		int r = Math.min(Math.round(radius * unit), Math.min(x1 - x0, y1 - y0) / 2);
+		// jede Form bekommt eine eigene Ebene, sonst vertauscht Minecraft die Reihenfolge (Striche)
+		g.nextStratum();
 		if (r <= 0) {
 			g.fill(x0, y0, x1, y1, color);
 			return;
@@ -70,8 +73,9 @@ public final class Ui {
 		int x0 = px(x), y0 = py(y), x1 = px(x + w), y1 = py(y + h);
 		int r = Math.max(0, Math.min(Math.round(radius * unit), Math.min(x1 - x0, y1 - y0) / 2));
 		float width = Math.max(1, x1 - x0);
-		int startColor = mix(left, right, r / width / 2);
-		int endColor = mix(left, right, 1 - r / width / 2);
+		int startColor = mix(left, right, r / width);
+		int endColor = mix(left, right, 1 - r / width);
+		g.nextStratum();
 		if (r > 0) {
 			blit(CIRCLE, x0, y0, 0, 0, r, r, r, r, r * 2, r * 2, startColor);
 			blit(CIRCLE, x0, y1 - r, 0, r, r, r, r, r, r * 2, r * 2, startColor);
@@ -80,12 +84,12 @@ public final class Ui {
 			g.fill(x0, y0 + r, x0 + r, y1 - r, startColor);
 			g.fill(x1 - r, y0 + r, x1, y1 - r, endColor);
 		}
-		int inner = x1 - x0 - 2 * r;
-		int steps = Math.min(32, inner);
-		for (int i = 0; i < steps; i++) {
-			int a = x0 + r + inner * i / steps;
-			int b = x0 + r + inner * (i + 1) / steps;
-			g.fill(a, y0, b, y1, mix(left, right, ((a + b) / 2f - x0) / width));
+		if (x1 - r > x0 + r) {
+			// ein einziges Rechteck, um 90 Grad gedreht: so gibt es keine Nähte
+			g.pose().pushMatrix();
+			g.pose().mul(new org.joml.Matrix3x2f(0, -1, 1, 0, x0 + r, y1));
+			g.fillGradient(0, 0, y1 - y0, x1 - x0 - 2 * r, startColor, endColor);
+			g.pose().popMatrix();
 		}
 	}
 
@@ -114,6 +118,7 @@ public final class Ui {
 	/** Ein Symbol aus dem Symbol-Streifen. */
 	public void icon(int index, float x, float y, float size, int color) {
 		int s = px(x + size) - px(x);
+		g.nextStratum();
 		blit(ICONS, px(x), py(y), index * s, 0, s, s, s, s, s * 13, s, color);
 	}
 
@@ -135,6 +140,7 @@ public final class Ui {
 		int x0 = px(x), y0 = py(y), x1 = px(x + w), y1 = py(y + h);
 		int r = Math.min(Math.round(radius * unit), Math.min(x1 - x0, y1 - y0) / 2);
 		int t = Math.max(1, Math.round(r * 0.11f));
+		g.nextStratum();
 		corners(RING, x0, y0, x1, y1, r, color);
 		g.fill(x0 + r, y0, x1 - r, y0 + t, color);
 		g.fill(x0 + r, y1 - t, x1 - r, y1, color);
@@ -159,17 +165,20 @@ public final class Ui {
 	public void glow(float cx, float cy, float radius, int color) {
 		int x = px(cx - radius), y = py(cy - radius);
 		int size = Math.round(radius * 2 * unit);
+		g.nextStratum();
 		blit(GLOW, x, y, 0, 0, size, size, size, size, size, size, color);
 	}
 
 	/** Eine ganze Textur strecken. */
 	public void image(Identifier texture, float x, float y, float w, float h, int texW, int texH, int color) {
+		g.nextStratum();
 		blit(texture, px(x), py(y), 0, 0, px(x + w) - px(x), py(y + h) - py(y), texW, texH, texW, texH, color);
 	}
 
 	/** Ausschnitt einer Textur, schräg verzerrt: eine Seite eines Würfels. */
 	public void face(Identifier texture, float ox, float oy, float ax, float ay, float bx, float by, int texW,
 			int texH, int color) {
+		g.nextStratum();
 		g.pose().pushMatrix();
 		g.pose().mul(new org.joml.Matrix3x2f(ax * unit / 64, ay * unit / 64, bx * unit / 64, by * unit / 64,
 				originX + ox * unit, originY + oy * unit));
@@ -178,6 +187,7 @@ public final class Ui {
 	}
 
 	public void item(ItemStack stack, float x, float y, float size) {
+		g.nextStratum();
 		g.pose().pushMatrix();
 		g.pose().translate(px(x), py(y));
 		float scale = size * unit / 16;
@@ -211,6 +221,7 @@ public final class Ui {
 		int baseline = py(y + size * 0.73f);
 		int top = baseline - Math.round((page.pad() + page.em()) * scale);
 		Identifier texture = id(page.file());
+		g.nextStratum();
 		for (int i = 0; i < text.length(); i++) {
 			int index = glyph(text.charAt(i));
 			if (text.charAt(i) != ' ') {

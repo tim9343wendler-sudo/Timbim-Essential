@@ -162,7 +162,7 @@ public class TimbimScreen extends Screen {
 	private float slide(int index) {
 		if (!Config.data.animation) return 0;
 		float t = Math.max(0, Math.min(1, (System.currentTimeMillis() - tabOpened - index * 28L) / 240f));
-		return (1 - t) * (1 - t) * (1 - t) * 26;
+		return (1 - t) * (1 - t) * (1 - t) * 12;
 	}
 
 	private static int alpha(int color, int alpha) {
@@ -249,7 +249,7 @@ public class TimbimScreen extends Screen {
 			ui.text(TABS[i], 45 + h * 3, y + 12, 9, true, active ? DARK : mix(MUTED, TEXT, h));
 			zone(14, y, 106, 31, () -> openTab(index));
 		}
-		ui.centered("Version 5.0", 67, H - 20, 7, false, 0x70FFFFFF);
+		ui.centered("Version 6.0", 67, H - 20, 7, false, 0x70FFFFFF);
 	}
 
 	private void openTab(int index) {
@@ -443,7 +443,10 @@ public class TimbimScreen extends Screen {
 		float col = (CW - 48) / 3;
 		ui.text("Position", CX + 12, y + 14, 9, false, TEXT);
 		stepper(CX + 12, y + 34, col, Hud.CORNERS[Math.floorMod(Config.data.hudCorner, 4)],
-				step -> Config.data.hudCorner = Math.floorMod(Config.data.hudCorner + step, 4));
+				step -> {
+					Config.data.hudCorner = Math.floorMod(Config.data.hudCorner + step, 4);
+					Config.data.hudPos.clear();
+				});
 		slider("Größe", CX + 24 + col, y + 14, col, Config.data.hudScale, 0.5f, 2.0f,
 				percent(Config.data.hudScale), v -> Config.data.hudScale = v);
 		ui.text("Todeseffekt", CX + 36 + col * 2, y + 14, 9, false, TEXT);
@@ -451,6 +454,8 @@ public class TimbimScreen extends Screen {
 				Hud.DEATH_EFFECTS[Math.floorMod(Config.data.deathEffect, Hud.DEATH_EFFECTS.length)],
 				step -> Config.data.deathEffect = Math.floorMod(Config.data.deathEffect + step,
 						Hud.DEATH_EFFECTS.length));
+		button("Anzeigen frei verschieben", CX + CW / 2 - 90, CY + 280, 180, true,
+				() -> Minecraft.getInstance().gui.setScreen(new HudEditorScreen()));
 	}
 
 	// ---------------------------------------------------------------- Skins

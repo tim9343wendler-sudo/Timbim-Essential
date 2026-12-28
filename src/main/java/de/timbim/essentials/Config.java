@@ -52,7 +52,11 @@ public final class Config {
 		public boolean blur = true;
 		public boolean smoothScroll = true;
 		public boolean clickSoundOn = true;
-		public int clickSound = 0;
+		public int clickSound = 5;
+		/** Stand der Einstellungen, für einmalige Umstellungen nach Updates. */
+		public int version = 0;
+		/** Eigene Plätze der Anzeigen: Anteil 0..1 von Breite und Höhe. */
+		public Map<String, float[]> hudPos = new HashMap<>();
 		public float clickVolume = 0.4f;
 		public boolean scrollSoundOn = true;
 		public int scrollSound = 1;
@@ -88,6 +92,12 @@ public final class Config {
 		if (data.hud == null) data.hud = new HashSet<>();
 		if (data.favorites == null) data.favorites = new HashSet<>();
 		if (data.profiles == null) data.profiles = new HashMap<>();
+		if (data.hudPos == null) data.hudPos = new HashMap<>();
+		if (data.version < 6) {
+			// einmalig den neuen ruhigen Klang einstellen
+			data.clickSound = 5;
+			data.version = 6;
+		}
 	}
 
 	public static void save() {
